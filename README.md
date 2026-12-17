@@ -76,6 +76,7 @@ hugo server        # Terminal 2: Hugo Dev Server
 | **[DETAILS.md](DETAILS.md)** | Redakteure | Ausführliche Bearbeitungs-Anleitung |
 | **[DEVELOPMENT.md](DEVELOPMENT.md)** | Entwickler | Setup, Architektur, Troubleshooting |
 | **[LLM.md](LLM.md)** | AI/LLMs | Vollständige technische Dokumentation |
+| **[SICHTBARKEIT.md](SICHTBARKEIT.md)** | Technik/SEO | Sichtbarkeit / SEO & AI – Checkliste erledigter und offener Punkte |
 
 ---
 
@@ -88,8 +89,10 @@ campa/
 │   └── schule-zeigt-haltung/          # Markdown-Inhalte
 ├── static/
 │   ├── schule-zeigt-haltung/          # Bilder
-│   └── css/themes/                    # Theme-CSS
-├── layouts/                           # Hugo-Templates
+│   ├── css/themes/                    # Theme-CSS
+│   ├── robots.txt                     # Crawler-/AI-Signale + Sitemap
+│   └── llms.txt                       # Kurzbeschreibung für LLMs
+├── layouts/                           # Hugo-Templates (inkl. schema.html für JSON-LD)
 └── assets/css/                        # Tailwind-Quelle
 ```
 

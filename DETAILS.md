@@ -232,6 +232,17 @@ Einfach am Ende der Datei hinzufügen:
 Die Antwort kommt hier hin.
 ```
 
+**Das passiert automatisch:** Die FAQ steht auf der Startseite im Block „Häufige Fragen“. Eine neue `###`-Frage mit Antwort in `faq.md` genügt – sie erscheint nach dem nächsten Deploy (~15 Sekunden) automatisch auf der Seite **und** im FAQPage-JSON-LD (strukturierte Daten für Suchmaschinen). Keine weitere Konfiguration nötig.
+
+---
+
+## 🔍 Suchmaschinen & Vorschaubilder
+
+- **`seo_title` und `description`** in `content/_index.md` steuern den Titel in Suchergebnissen/Browser-Tab bzw. die Beschreibung in Suchmaschinen und Vorschaubildern (Social Media). Du kannst sie jederzeit anpassen.
+- **Alt-Texte** (`image_alt` / `alt`) beschreibend halten – sie helfen Bildsuche, Screenreadern und KI-Systemen, die Bilder zu verstehen.
+
+> **⚠️ Wichtig:** Die `build:`-Zeilen in den Dateien unter `content/schule-zeigt-haltung/*.md` (z. B. `build: { render: never, list: never }`) **nicht löschen**! Sie verhindern, dass für jedes Textfragment leere Unterseiten entstehen. Nur den Text/Frontmatter-Inhalt bearbeiten, die `build:`-Zeilen stehen lassen.
+
 ---
 
 ## 🔧 Häufige Änderungen

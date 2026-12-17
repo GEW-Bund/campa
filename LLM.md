@@ -2,7 +2,7 @@
 
 > Vollständige technische Dokumentation für Large Language Models.
 > Dokumentiert alle Architektur-Entscheidungen, Lessons Learned und Debugging-Patterns.
-> Stand: März 2026 | Aktualisiert nach Kampagne-Refactoring
+> Stand: Dezember 2026 | Aktualisiert nach SEO-/AI-Sichtbarkeits-Update
 
 ---
 
@@ -14,7 +14,38 @@
 
 **Kern-Philosophie:** Hybrid-Architektur mit Build-Tools auf Host und nur Services in Docker.
 
-**Deployment-Methode:** GitHub Webhook → Host systemd-Service → Shell-Script (git pull + CSS build + Hugo build)
+**Deployment-Methode:** GitHub Webhook → Host systemd-Service → Shell-Script (`git reset --hard origin/main` + `npm ci` + CSS build + Hugo-Build in Temp-Ordner + `rsync --delete` ins Webroot)
+
+---
+
+## 🆕 Änderungen Dezember 2026 – SEO/AI-Sichtbarkeit
+
+**Config (`hugo.toml`):**
+- `baseURL = "https://schule-zeigt-haltung.org/"`, `title = "Schule zeigt Haltung"`, `locale = "de-DE"` (statt `languageCode`)
+- `disableKinds = ["taxonomy", "term"]`
+- `[params]`: `description` (Site-Default) und `og_image` (`/schule-zeigt-haltung/header.jpg`)
+
+**Head & strukturierte Daten:**
+- `layouts/_default/baseof.html`: Title-Logik (`.Params.seo_title` → Home-Fallback → `Title – Site.Title`), Meta-Description, Canonical, `robots: index, follow`, Open Graph + Twitter Card, `partial "schema.html"`
+- `layouts/partials/schema.html` (neu): JSON-LD `@graph` mit NGO (`sameAs`), WebSite, WebPage; nur auf der Startseite zusätzlich `FAQPage`, dynamisch generiert aus `content/schule-zeigt-haltung/faq.md` (Fragen = `###`-Überschriften)
+
+**FAQ serverseitig sichtbar:**
+- `content/_index.md`: neuer FAQ-Block (`type: faq, id: faq, src: faq, title: "Häufige Fragen", bg: white`), Nav-Link `#faq`, `seo_title`/`description`/`lastmod`, gepflegte Alt-Texte
+- `layouts/partials/block-faq.html`: `.faq-raw` ist nicht mehr `display:none` → Inhalt steht serverseitig sichtbar im HTML; `scripts.html` baut daraus das Accordion und blendet `.faq-raw` danach per JS aus
+- `layouts/partials/block-accordion.html`: rendert `$block.title` als `<h2>`
+
+**Content-Fragmente & Sitemap:**
+- Alle `content/schule-zeigt-haltung/*.md` sowie `content/schule-zeigt-haltung/_index.md` haben Frontmatter `build: {render: never, list: never}` → keine Einzelseiten, keine Section-Seite, keine leeren Sitemap-Einträge; die Sitemap enthält nur noch `https://schule-zeigt-haltung.org/` (mit `lastmod`)
+
+**Crawler-/AI-Dateien & Doku:**
+- `static/robots.txt` (neu): `User-agent: *`, `Allow: /`, `Content-Signal: search=yes, ai-input=yes, ai-train=yes`, `Sitemap: https://schule-zeigt-haltung.org/sitemap.xml`
+- `static/llms.txt` (neu): Kurzbeschreibung, Kernaussagen, Seiten-Links, Bündnis
+- `SICHTBARKEIT.md` (neu): Checkliste erledigter/offener Sichtbarkeits-Punkte
+
+**Server (nicht im Repo):**
+- `deploy.sh`: `git fetch origin main` + `git reset --hard origin/main`, `npm ci`, `npm run build:css`, Build in Temp-Ordner (`hugo --minify --cleanDestinationDir`), danach `rsync -a --delete` ins Webroot
+- Webhook-Hook-ID: `deploy-campa` (nicht `deploy-kampagne`)
+- SWAG/Nginx: `www.schule-zeigt-haltung.org` und `schule-zeigt-haltung.gew.app` → 301 auf `https://schule-zeigt-haltung.org$request_uri`; der Webhook-Pfad bleibt auf beiden Hosts erreichbar (GitHub-Hook-POST kommt mit Host `schule-zeigt-haltung.gew.app`); Backups der alten Configs als `.bak-20261217`
 
 ---
 
@@ -89,9 +120,11 @@ Nginx (SSL) → Port 9000 (localhost)
 systemd webhook.service
          ↓
 deploy.sh ausführen:
-  - git pull
+  - git fetch origin main && git reset --hard origin/main
+  - npm ci
   - npm run build:css
-  - hugo --minify
+  - hugo --minify --cleanDestinationDir (in Temp-Ordner)
+  - rsync -a --delete ins Webroot
          ↓
 Static Files in /var/www/
          ↓
@@ -110,10 +143,14 @@ Nginx liefert aus
 │   └── kampagnen-site/                 ← Git-Repo (HTTPS clone)
 │       ├── content/
 │       │   ├── _index.md               ← Hauptkonfiguration (wird als / gerendert!)
-│       │   └── schule-zeigt-haltung/   ← Content-Partials (via src: ...)
-│       ├── layouts/partials/           ← Block-Templates
+│       │   └── schule-zeigt-haltung/   ← Content-Partials (via src: ...; alle mit build: render/list: never)
+│       │       ├── _index.md           ← Metadaten, Section-Seite nicht gerendert
+│       │       └── *.md                ← Fragmente (keine Einzelseiten/Sitemap-Einträge)
+│       ├── layouts/partials/           ← Block-Templates + schema.html (JSON-LD)
 │       ├── static/
 │       │   ├── schule-zeigt-haltung/   ← Bilder
+│       │   ├── robots.txt              ← Crawler-/AI-Signale + Sitemap
+│       │   ├── llms.txt                ← Kurzbeschreibung für LLMs
 │       │   └── css/themes/schule-zeigt-haltung.css
 │       └── assets/css/main.css         ← Tailwind-Quelle
 │
@@ -156,11 +193,13 @@ Nginx liefert aus
 content/
 ├── _index.md                         ← WIRD GERENDERT als /
 └── schule-zeigt-haltung/
-    ├── _index.md                     ← Nur Metadaten (nicht gerendert)
-    ├── verunsicherung.md             ← Partial (via src: verunsicherung)
-    ├── forderungen.md                ← Partial (via src: forderungen)
-    └── ...                           ← Weitere Partials
+    ├── _index.md                     ← Metadaten, build: render/list: never (nicht gerendert)
+    ├── verunsicherung.md             ← Partial (via src: verunsicherung), build: render/list: never
+    ├── forderungen.md                ← Partial (via src: forderungen), build: render/list: never
+    └── ...                           ← Weitere Partials, build: render/list: never
 ```
+
+**Wichtig:** Die `build:`-Flags (`render: never`, `list: never`) in allen Fragmenten sind Absicht – ohne sie entstehen leere Unterseiten, eine leere Section-Seite und unnötige Sitemap-Einträge.
 
 ### Content Lookup in Block-Partials
 
@@ -264,7 +303,7 @@ Hugo lädt direkt (kein PostCSS!)
 ```json
 [
   {
-    "id": "deploy-kampagne",
+    "id": "deploy-campa",
     "execute-command": "/absoluter/pfad/zu/deploy.sh",
     "response-message": "Deployment gestartet!",
     "trigger-rule": {
@@ -314,15 +353,20 @@ LOG="$HOME/webhook/config/deploy.log"
 echo "$(date): Deploy gestartet" >> "$LOG"
 
 cd "$REPO_DIR" || exit 1
-git pull origin main >> "$LOG" 2>&1
+git fetch origin main >> "$LOG" 2>&1
+git reset --hard origin/main >> "$LOG" 2>&1
 
 source ~/.nvm/nvm.sh || source /usr/share/nvm/init-nvm.sh
 nvm use 25 >> "$LOG" 2>&1
 
-npm install >> "$LOG" 2>&1
+npm ci >> "$LOG" 2>&1
 npm run build:css >> "$LOG" 2>&1
 
-hugo --minify -d "$WEB_DIR" >> "$LOG" 2>&1
+# Build in Temp-Ordner, dann sauber ins Webroot spiegeln (entfernt stale Dateien)
+BUILD_DIR="$(mktemp -d)"
+hugo --minify --cleanDestinationDir -d "$BUILD_DIR" >> "$LOG" 2>&1
+rsync -a --delete "$BUILD_DIR/" "$WEB_DIR/" >> "$LOG" 2>&1
+rm -rf "$BUILD_DIR"
 
 echo "$(date): Deploy erfolgreich!" >> "$LOG"
 ```
@@ -355,7 +399,7 @@ WantedBy=multi-user.target
 **Webhook-Proxy (Beispiel):**
 ```nginx
 location /webhook-GEHEIMER-PFAD/ {
-    proxy_pass http://127.0.0.1:9000/hooks/deploy-kampagne;
+    proxy_pass http://127.0.0.1:9000/hooks/deploy-campa;
     proxy_set_header Host $host;
     proxy_set_header X-Hub-Signature-256 $http_x_hub_signature_256;
 }
@@ -364,7 +408,7 @@ location /webhook-GEHEIMER-PFAD/ {
 **Wenn Nginx in Docker:**
 ```nginx
 location /webhook-GEHEIMER-PFAD/ {
-    proxy_pass http://172.17.0.1:9000/hooks/deploy-kampagne;  # Docker Bridge IP
+    proxy_pass http://172.17.0.1:9000/hooks/deploy-campa;  # Docker Bridge IP
     proxy_set_header X-Hub-Signature-256 $http_x_hub_signature_256;
 }
 ```
@@ -414,7 +458,7 @@ location /webhook-GEHEIMER-PFAD/ {
 ```bash
 sudo systemctl status webhook
 sudo ss -tlnp | grep 9000
-curl http://localhost:9000/hooks/deploy-kampagne
+curl http://localhost:9000/hooks/deploy-campa
 ```
 
 ### Webhook empfängt, aber triggert nicht
@@ -481,9 +525,10 @@ Für detaillierte Informationen siehe:
 - **[README.md](README.md)** - Schnelleinstieg & Überblick
 - **[DETAILS.md](DETAILS.md)** - Ausführliche Redaktions-Anleitung
 - **[DEVELOPMENT.md](DEVELOPMENT.md)** - Entwickler-Guide & Troubleshooting
+- **[SICHTBARKEIT.md](SICHTBARKEIT.md)** - Checkliste Sichtbarkeit / SEO & AI (erledigt/offen)
 
 ---
 
-**Stand:** März 2026  
+**Stand:** Dezember 2026  
 **Repository:** https://github.com/GEW-Bund/campa  
 **Aktuelle Kampagne:** Schule zeigt Haltung (GEW)

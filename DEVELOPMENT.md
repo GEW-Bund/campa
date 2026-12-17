@@ -103,8 +103,9 @@ campa/
 │   └── css/
 │       └── main.css                 # Tailwind-Quelle (editieren!)
 ├── content/
-│   ├── _index.md                    # HAUPT-KONFIGURATION
+│   ├── _index.md                    # HAUPT-KONFIGURATION (Startseite)
 │   └── schule-zeigt-haltung/        # Markdown-Inhalte
+│       ├── _index.md                # Section-Metadaten (build: render/list: never)
 │       ├── verunsicherung.md
 │       ├── forderungen.md
 │       ├── faq.md
@@ -112,12 +113,13 @@ campa/
 │       └── ...
 ├── layouts/
 │   ├── _default/
-│   │   └── baseof.html              # HTML-Grundgerüst
+│   │   └── baseof.html              # HTML-Grundgerüst (Meta, Canonical, OG, JSON-LD)
 │   ├── index.html                   # Homepage-Template (Block-System)
 │   └── partials/
 │       ├── block-textblock.html     # Textblock-Component
 │       ├── block-slider.html        # Slider-Component
 │       ├── block-faq.html           # FAQ-Component
+│       ├── schema.html              # JSON-LD (@graph: NGO, WebSite, WebPage, FAQPage)
 │       └── ...
 ├── static/
 │   ├── css/
@@ -125,6 +127,8 @@ campa/
 │   │   └── themes/
 │   │       └── schule-zeigt-haltung.css   # Theme-Variablen
 │   ├── fonts/                       # Lokale Webfonts
+│   ├── robots.txt                   # Crawler-/AI-Signale + Sitemap
+│   ├── llms.txt                     # Kurzbeschreibung für LLMs
 │   └── schule-zeigt-haltung/        # Kampagnen-Bilder
 │       ├── header.jpg
 │       ├── slide1-4.jpg
@@ -135,7 +139,8 @@ campa/
 ├── README.md                        # Übersicht
 ├── DETAILS.md                       # Redaktions-Handbuch
 ├── DEVELOPMENT.md                   # Dieses Dokument
-└── LLM.md                           # Vollständige Tech-Doku für LLMs
+├── LLM.md                           # Vollständige Tech-Doku für LLMs
+└── SICHTBARKEIT.md                  # Checkliste Sichtbarkeit / SEO & AI
 ```
 
 ### Wichtige Dateien im Detail
@@ -318,6 +323,16 @@ module.exports = {
 ```
 
 **Wichtig:** Tailwind scannt diese Dateien nach verwendeten CSS-Klassen!
+
+---
+
+## 🔎 SEO / AI-Sichtbarkeit
+
+- **Head-Meta & strukturierte Daten:** `layouts/_default/baseof.html` erzeugt Title (`.Params.seo_title` → Home-Fallback → `Title – Site.Title`), Meta-Description, Canonical, `robots: index, follow`, Open Graph + Twitter Card und bindet `layouts/partials/schema.html` ein.
+- **JSON-LD:** `layouts/partials/schema.html` liefert ein `@graph` mit NGO (`sameAs`), WebSite und WebPage. Nur auf der Startseite kommt zusätzlich `FAQPage` dazu, dynamisch aus `content/schule-zeigt-haltung/faq.md` (Fragen = `###`-Überschriften) generiert.
+- **FAQ:** `block-faq.html` gibt den FAQ-Inhalt serverseitig sichtbar aus (`.faq-raw`); `scripts.html` baut daraus das Accordion und blendet `.faq-raw` danach per JS aus.
+- **Crawler-Dateien:** `static/robots.txt` (Allow, Content-Signal, Sitemap) und `static/llms.txt` (Kurzbeschreibung für LLMs).
+- **Wichtig:** Das Frontmatter `build: { render: never, list: never }` in allen Fragmenten unter `content/schule-zeigt-haltung/` (inkl. `_index.md`) ist **Absicht** – nicht entfernen! Sonst entstehen leere Unterseiten, eine Section-Seite und unnötige Sitemap-Einträge (die Sitemap soll nur `https://schule-zeigt-haltung.org/` enthalten).
 
 ---
 
