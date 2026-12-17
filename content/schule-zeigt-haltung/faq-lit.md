@@ -98,7 +98,7 @@ Politisches Engagement (Seite 10)
 61. Vgl. nur BVerfG, Beschluss vom 27.01.2015 – 1 BvR 471/10, 1 BvR 1181/10 –, BVerfGE 138, 296, Rn. 80, 101.
 62. BVerfG, Beschluss vom 27.01.2015 – 1 BvR 471/10, 1 BvR 1181/10 –, BVerfGE 138, 296, Rn. 114.
 
-### Prinzipien poltischer Bildung (Seite 20–21)
+### Prinzipien politischer Bildung (Seite 20–21)
 * [Beutelsbacher Konsens (1976)](https://www.bpb.de/die-bpb/ueber-uns/auftrag/51310/beutelsbacher-konsens/)
 * [Frankfurter Erklärung (2015)](https://uol.de/f/1/inst/sowi/ag/politische_bildung/Frankfurter_Erklaerung_aktualisiert27.07.15.pdf)
 * [Hofgeismarer Erklärung (2018)](https://www.uni-goettingen.de/de/document/download/a1feb52384ccb8eb0f6964cbde0aad69.pdf/Hofgeismarer%20Erkl%C3%A4rung%20Endfassung.pdf)

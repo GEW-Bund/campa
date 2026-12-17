@@ -5,6 +5,7 @@
 
 <div class="section-{{ $bg }}" id="rechtliches">
   <section class="accordion-section">
+    {{ with $block.title }}<h2>{{ . }}</h2>{{ end }}
     <hr class="section-rule" />
     <div class="accordion-list">
       {{ range $block.items }}

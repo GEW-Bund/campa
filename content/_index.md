@@ -32,8 +32,8 @@ slider:
   title: "Die Petition"  
   images:
     - src: "/schule-zeigt-haltung/slide1.jpg"
-      alt: "Lehrkräfte brauchen jetzt Rückstärkung!"
-      caption: "Lehrkräfte brauchen jetzt Rückstärkung!"
+      alt: "Lehrkräfte brauchen jetzt Rückendeckung!"
+      caption: "Lehrkräfte brauchen jetzt Rückendeckung!"
     - src: "/schule-zeigt-haltung/slide2.jpg"
       alt: "Gemeinsam Rückendeckung einfordern!"
       caption: "Gemeinsam Rückendeckung einfordern!"
