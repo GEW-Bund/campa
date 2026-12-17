@@ -1,5 +1,8 @@
 ---
 title: "Das Bündnis"
+build:
+  render: never
+  list: never
 ---
 
 ## Verunsicherung und Druck im Schulalltag

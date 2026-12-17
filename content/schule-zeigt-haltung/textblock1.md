@@ -1,5 +1,8 @@
 ---
 title: "Das Bündnis"
+build:
+  render: never
+  list: never
 ---
 
 ## Schule braucht Haltung — nicht Neutralität

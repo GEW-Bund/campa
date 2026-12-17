@@ -1,5 +1,8 @@
 ---
 title: Kontakt
+build:
+  render: never
+  list: never
 ---
 
 ## Kontakt

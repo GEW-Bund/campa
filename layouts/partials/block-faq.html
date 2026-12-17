@@ -13,7 +13,7 @@
     <h2>{{ $title }}</h2>
     <hr class="section-rule" />
     <div class="faq-container" data-faq-id="{{ $id }}"></div>
-    <div class="faq-raw" data-faq-target="{{ $id }}" style="display:none;">
+    <div class="faq-raw" data-faq-target="{{ $id }}">
       {{ .Content }}
     </div>
     {{ with $block.button }}

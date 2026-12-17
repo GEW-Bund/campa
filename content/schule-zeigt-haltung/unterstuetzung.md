@@ -1,5 +1,8 @@
 ---
 title: "Unsere Forderungen"
+build:
+  render: never
+  list: never
 ---
 ## Schule braucht Haltung — nicht Neutralität
 

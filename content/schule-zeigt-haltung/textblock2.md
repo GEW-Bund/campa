@@ -1,5 +1,8 @@
 ---
 title: "Unsere Forderungen"
+build:
+  render: never
+  list: never
 ---
 
 ## Was wir fordern

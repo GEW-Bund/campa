@@ -1,5 +1,8 @@
 ---
 title: "Datenschutzerklärung"
+build:
+  render: never
+  list: never
 ---
 
 *Stand: März 2026*

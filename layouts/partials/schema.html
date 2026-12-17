@@ -1,0 +1,80 @@
+{{- $homePermalink := site.Home.Permalink -}}
+{{- $pageTitle := "" -}}
+{{- with .Params.seo_title -}}
+  {{- $pageTitle = . -}}
+{{- else -}}
+  {{- if .IsHome -}}
+    {{- $pageTitle = printf "%s – Lehrkräfte stärken gegen Hass und Hetze" .Site.Title -}}
+  {{- else -}}
+    {{- $pageTitle = printf "%s – %s" .Title .Site.Title -}}
+  {{- end -}}
+{{- end -}}
+{{- $metaDescription := .Params.description | default .Site.Params.description -}}
+{{- $headerImage := "/schule-zeigt-haltung/header.jpg" | absURL -}}
+{{- $org := dict
+  "@type" "NGO"
+  "@id" (printf "%s#organization" $homePermalink)
+  "name" "Schule zeigt Haltung"
+  "alternateName" "Schule zeigt Haltung – Lehrkräfte stärken gegen Hass und Hetze"
+  "url" site.Home.Permalink
+  "description" site.Params.description
+  "image" $headerImage
+  "sameAs" (slice
+    "https://www.gew.de/themen/schule-zeigt-haltung"
+    "https://teachersforfuture.org/schule-zeigt-haltung"
+    "https://www.greenpeace.de/ueber-uns/umweltbildung/petition-gestartet-schule-zeigt-haltung"
+    "https://dvpb.de/"
+    "https://weact.campact.de/petitions/schule-zeigt-haltung-lehrkrafte-starken-gegen-hass-und-hetze"
+  )
+-}}
+{{- $website := dict
+  "@type" "WebSite"
+  "@id" (printf "%s#website" $homePermalink)
+  "url" site.Home.Permalink
+  "name" site.Title
+  "inLanguage" "de-DE"
+  "publisher" (dict "@id" (printf "%s#organization" $homePermalink))
+-}}
+{{- $webpage := dict
+  "@type" "WebPage"
+  "@id" (printf "%s#webpage" .Permalink)
+  "url" .Permalink
+  "name" $pageTitle
+  "description" $metaDescription
+  "isPartOf" (dict "@id" (printf "%s#website" $homePermalink))
+  "about" (dict "@id" (printf "%s#organization" $homePermalink))
+  "inLanguage" "de-DE"
+-}}
+{{- $graph := slice $org $website $webpage -}}
+{{- if .IsHome -}}
+  {{- $questions := slice -}}
+  {{- with site.GetPage "/schule-zeigt-haltung/faq" -}}
+    {{- $parts := split .Content "<h3" -}}
+    {{- range after 1 $parts -}}
+      {{- $seg := . -}}
+      {{- $pq := split $seg "</h3>" -}}
+      {{- if ge (len $pq) 2 -}}
+        {{- $qParts := split (index $pq 0) ">" -}}
+        {{- $qRaw := index $qParts (sub (len $qParts) 1) -}}
+        {{- $question := $qRaw | plainify | htmlUnescape | strings.TrimSpace | replaceRE "\\s+" " " -}}
+        {{- $answer := (index $pq 1) | plainify | htmlUnescape | strings.TrimSpace | replaceRE "\\s+" " " -}}
+        {{- if and $question $answer -}}
+          {{- $questions = $questions | append (dict
+            "@type" "Question"
+            "name" $question
+            "acceptedAnswer" (dict "@type" "Answer" "text" $answer)
+          ) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $questions -}}
+    {{- $graph = $graph | append (dict
+      "@type" "FAQPage"
+      "@id" (printf "%s#faq" $homePermalink)
+      "mainEntity" .
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- $schema := dict "@context" "https://schema.org" "@graph" $graph -}}
+<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>

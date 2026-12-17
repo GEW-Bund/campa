@@ -1,5 +1,8 @@
 ---
 title: "FAQ"
+build:
+  render: never
+  list: never
 ---
 
 ### Weitere Dokumente

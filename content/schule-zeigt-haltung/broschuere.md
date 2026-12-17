@@ -1,5 +1,8 @@
 ---
 title: "Die Broschüre"
+build:
+  render: never
+  list: never
 ---
 
 ## Die Broschüre "Mythos Neutralität"

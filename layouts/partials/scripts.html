@@ -91,6 +91,10 @@ document.querySelectorAll('.faq-raw').forEach(function (raw) {
 
     container.appendChild(el);
   });
+
+  if (items.length > 0) {
+    raw.style.display = 'none';
+  }
 });
 /* ============================================
    ACCORDION

@@ -1,5 +1,8 @@
 ---
 title: "Impressum"
+build:
+  render: never
+  list: never
 ---
 Angaben gemäß § 5 TMG und § 18 Abs. 2 MStV
 

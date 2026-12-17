@@ -1,9 +1,11 @@
-baseURL = "https://example.org/"
-languageCode = "de-DE"
-title = "Kampagnen-Site"
+baseURL = "https://schule-zeigt-haltung.org/"
+locale = "de-DE"
+title = "Schule zeigt Haltung"
+disableKinds = ["taxonomy", "term"]
 
 [params]
-  description = "Kampagnen-Landingpage"
+  description = "Schule zeigt Haltung: Petition, Forderungen und Broschüre „Mythos Neutralität“ für Lehrkräfte und Eltern – für Demokratiebildung und Haltung an Schulen."
+  og_image = "/schule-zeigt-haltung/header.jpg"
 
 [markup]
   [markup.goldmark]

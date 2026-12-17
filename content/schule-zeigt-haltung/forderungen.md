@@ -1,3 +1,10 @@
+---
+title: "Forderungen"
+build:
+  render: never
+  list: never
+---
+
 ## Unsere Forderungen
 Damit Lehrkräfte und pädagogische Fachkräfte in ihrem demokratischen Bildungsauftrag gestärkt werden, braucht es JETZT deutliche und sichtbare Rückendeckung von den zuständigen Ministerien und Schulaufsichtsbehörden – in Form von klaren Leitlinien und Rechtssicherheit, tragfähigen Beratungs- und Unterstützungsstrukturen sowie mehr Ressourcen zur Stärkung der Politischen Bildung in der Schule. Deshalb fordern wir verstärkte Rückendeckung und Unterstützung durch folgende Maßnahmen:
 
